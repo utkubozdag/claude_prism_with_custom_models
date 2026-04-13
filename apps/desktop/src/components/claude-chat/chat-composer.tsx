@@ -36,6 +36,8 @@ export const ChatComposer: FC<{ isOpen?: boolean }> = ({ isOpen }) => {
   const isStreaming = useClaudeChatStore((s) => s.isStreaming);
   const selectedModel = useClaudeChatStore((s) => s.selectedModel);
   const setSelectedModel = useClaudeChatStore((s) => s.setSelectedModel);
+  const customModelName = useClaudeChatStore((s) => s.customModelName);
+  const setCustomModelName = useClaudeChatStore((s) => s.setCustomModelName);
   const effortLevel = useClaudeChatStore((s) => s.effortLevel);
   const setEffortLevel = useClaudeChatStore((s) => s.setEffortLevel);
   const activeTabId = useClaudeChatStore((s) => s.activeTabId);
@@ -595,6 +597,7 @@ export const ChatComposer: FC<{ isOpen?: boolean }> = ({ isOpen }) => {
               { id: "opus" as const, name: "Opus", desc: "Most capable, complex reasoning", icon: <SparklesIcon className="size-3.5" /> },
               { id: "haiku" as const, name: "Haiku", desc: "Fastest, simple tasks", icon: <RabbitIcon className="size-3.5" /> },
               { id: "opusplan" as const, name: "OpusPlan", desc: "Opus for planning, Sonnet for execution", icon: <LayersIcon className="size-3.5" /> },
+              { id: "custom" as const, name: "Custom", desc: "Use any model name (e.g. qwen3.5-plus)", icon: <FileCodeIcon className="size-3.5" /> },
             ]).map((m) => (
               <button
                 key={m.id}
@@ -612,6 +615,17 @@ export const ChatComposer: FC<{ isOpen?: boolean }> = ({ isOpen }) => {
                 {selectedModel === m.id && <CheckIcon className="size-3 shrink-0" />}
               </button>
             ))}
+            {/* Custom model name input */}
+            {selectedModel === "custom" && (
+              <input
+                type="text"
+                placeholder="Enter model name (e.g. qwen3.5-plus)"
+                value={customModelName}
+                onChange={(e) => setCustomModelName(e.target.value)}
+                className="mx-3 mt-1 mb-1 w-[calc(100%-1.5rem)] rounded-md border border-input bg-background px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-ring"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
           </div>
 
           <div className="border-t border-border" />
@@ -756,7 +770,15 @@ export const ChatComposer: FC<{ isOpen?: boolean }> = ({ isOpen }) => {
               className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <span>
-                {selectedModel === "sonnet" ? "Sonnet" : selectedModel === "opus" ? "Opus" : selectedModel === "haiku" ? "Haiku" : "OpusPlan"}
+                {selectedModel === "custom"
+                  ? (customModelName || "Custom")
+                  : selectedModel === "sonnet"
+                    ? "Sonnet"
+                    : selectedModel === "opus"
+                      ? "Opus"
+                      : selectedModel === "haiku"
+                        ? "Haiku"
+                        : "OpusPlan"}
               </span>
               <span className="text-muted-foreground/60">
                 {effortLevel === "low" ? "L" : effortLevel === "medium" ? "M" : "H"}

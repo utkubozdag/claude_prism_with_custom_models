@@ -151,8 +151,12 @@ interface ClaudeChatState {
   consumePendingAttachments: () => { label: string; filePath: string; selectedText: string; imageDataUrl?: string }[];
 
   /** Currently selected model (passed per-prompt to Claude CLI) */
-  selectedModel: "sonnet" | "opus" | "haiku" | "opusplan";
-  setSelectedModel: (model: "sonnet" | "opus" | "haiku" | "opusplan") => void;
+  selectedModel: "sonnet" | "opus" | "haiku" | "opusplan" | "custom";
+  setSelectedModel: (model: "sonnet" | "opus" | "haiku" | "opusplan" | "custom") => void;
+
+  /** Custom model name (used when selectedModel is "custom") */
+  customModelName: string;
+  setCustomModelName: (name: string) => void;
 
   /** Effort level for Opus 4.6 adaptive reasoning */
   effortLevel: "low" | "medium" | "high";
@@ -201,6 +205,9 @@ export const useClaudeChatStore = create<ClaudeChatState>()((set, get) => ({
   selectedModel: "opus",
   setSelectedModel: (model) => set({ selectedModel: model }),
 
+  customModelName: "",
+  setCustomModelName: (name) => set({ customModelName: name }),
+
   effortLevel: "medium",
   setEffortLevel: (level) => set({ effortLevel: level }),
 
@@ -237,7 +244,10 @@ export const useClaudeChatStore = create<ClaudeChatState>()((set, get) => ({
     // Guard: prevent sending from a tab that's already streaming
     if (activeTab?.isStreaming) return;
 
-    const { sessionId, selectedModel, effortLevel } = state;
+    const { sessionId, selectedModel, customModelName, effortLevel } = state;
+
+    // Resolve the actual model name to pass to CLI
+    const modelName = selectedModel === "custom" ? customModelName : selectedModel;
 
     console.time("[claude] total-send");
     console.log("[claude] sendPrompt start", { sessionId: !!sessionId, hasContext: !!contextOverride, tab: activeTabId });
@@ -343,7 +353,7 @@ export const useClaudeChatStore = create<ClaudeChatState>()((set, get) => ({
           sessionId,
           prompt,
           tabId: activeTabId,
-          model: selectedModel,
+          model: modelName,
           effortLevel,
         });
       } else {
@@ -352,7 +362,7 @@ export const useClaudeChatStore = create<ClaudeChatState>()((set, get) => ({
           projectPath,
           prompt,
           tabId: activeTabId,
-          model: selectedModel,
+          model: modelName,
           effortLevel,
         });
       }
